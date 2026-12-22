@@ -1,0 +1,36 @@
+Nested Loop  (cost=26881.33..26922.61 rows=5 width=42) (actual time=30.275..31.638 rows=5 loops=1)
+  Buffers: shared hit=15363 read=178
+  ->  Limit  (cost=26881.05..26881.06 rows=5 width=20) (actual time=30.256..31.609 rows=5 loops=1)
+        Buffers: shared hit=15348 read=178
+        ->  Sort  (cost=26881.05..26883.23 rows=875 width=20) (actual time=30.255..31.607 rows=5 loops=1)
+              Sort Key: (count(*)) DESC, complaints.company_id
+              Sort Method: top-N heapsort  Memory: 25kB
+              Buffers: shared hit=15348 read=178
+              ->  Finalize GroupAggregate  (cost=26640.46..26866.51 rows=875 width=20) (actual time=29.527..31.466 rows=1537 loops=1)
+                    Group Key: complaints.company_id
+                    Buffers: shared hit=15348 read=178
+                    ->  Gather Merge  (cost=26640.46..26844.64 rows=1750 width=20) (actual time=29.521..31.171 rows=2938 loops=1)
+                          Workers Planned: 2
+                          Workers Launched: 2
+                          Buffers: shared hit=15348 read=178
+                          ->  Sort  (cost=25640.43..25642.62 rows=875 width=20) (actual time=27.859..27.892 rows=979 loops=3)
+                                Sort Key: complaints.company_id
+                                Sort Method: quicksort  Memory: 70kB
+                                Buffers: shared hit=15348 read=178
+                                Worker 0:  Sort Method: quicksort  Memory: 71kB
+                                Worker 1:  Sort Method: quicksort  Memory: 70kB
+                                ->  Partial HashAggregate  (cost=25588.92..25597.67 rows=875 width=20) (actual time=27.623..27.718 rows=979 loops=3)
+                                      Group Key: complaints.company_id
+                                      Batches: 1  Memory Usage: 193kB
+                                      Buffers: shared hit=15334 read=178
+                                      Worker 0:  Batches: 1  Memory Usage: 193kB
+                                      Worker 1:  Batches: 1  Memory Usage: 193kB
+                                      ->  Parallel Seq Scan on complaints  (cost=0.00..24887.00 rows=93590 width=5) (actual time=0.148..21.041 rows=75950 loops=3)
+                                            Filter: ((received >= '2024-01-01'::date) AND (received < '2025-01-01'::date))
+                                            Rows Removed by Filter: 424050
+                                            Buffers: shared hit=15334 read=178
+  ->  Index Scan using companies_pkey on companies  (cost=0.28..8.30 rows=1 width=30) (actual time=0.005..0.005 rows=1 loops=5)
+        Index Cond: (id = complaints.company_id)
+        Buffers: shared hit=15
+Planning Time: 0.139 ms
+Execution Time: 31.686 ms

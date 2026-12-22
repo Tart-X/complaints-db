@@ -1,0 +1,36 @@
+Sort  (cost=35205.09..35208.04 rows=1181 width=40) (actual time=190.842..190.846 rows=20 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=44 read=16076
+  ->  GroupAggregate  (cost=35124.16..35144.83 rows=1181 width=40) (actual time=189.512..190.826 rows=20 loops=1)
+        Group Key: p.label
+        Buffers: shared hit=41 read=16076
+        ->  Sort  (cost=35124.16..35127.11 rows=1181 width=32) (actual time=189.417..189.914 rows=15784 loops=1)
+              Sort Key: p.label
+              Sort Method: quicksort  Memory: 1034kB
+              Buffers: shared hit=41 read=16076
+              ->  Nested Loop  (cost=8.34..35063.89 rows=1181 width=32) (actual time=0.068..186.436 rows=15784 loops=1)
+                    Buffers: shared hit=38 read=16076
+                    ->  Hash Join  (cost=8.18..35030.82 rows=1181 width=4) (actual time=0.048..182.574 rows=15784 loops=1)
+                          Hash Cond: (c.channel_id = h.id)
+                          Buffers: shared read=16074
+                          ->  Seq Scan on complaints c  (cost=0.00..31072.00 rows=1500000 width=8) (actual time=0.010..85.909 rows=1500000 loops=1)
+                                Buffers: shared read=16072
+                          ->  Hash  (cost=8.17..8.17 rows=1 width=4) (actual time=0.024..0.025 rows=1 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared read=2
+                                ->  Index Scan using channels_label_key on channels h  (cost=0.15..8.17 rows=1 width=4) (actual time=0.021..0.021 rows=1 loops=1)
+                                      Index Cond: (label = 'Phone'::text)
+                                      Buffers: shared read=2
+                    ->  Memoize  (cost=0.16..0.18 rows=1 width=36) (actual time=0.000..0.000 rows=1 loops=15784)
+                          Cache Key: c.product_id
+                          Cache Mode: logical
+                          Hits: 15764  Misses: 20  Evictions: 0  Overflows: 0  Memory Usage: 3kB
+                          Buffers: shared hit=38 read=2
+                          ->  Index Scan using products_pkey on products p  (cost=0.15..0.17 rows=1 width=36) (actual time=0.002..0.002 rows=1 loops=20)
+                                Index Cond: (id = c.product_id)
+                                Buffers: shared hit=38 read=2
+Planning:
+  Buffers: shared hit=234 read=29 dirtied=2
+Planning Time: 0.592 ms
+Execution Time: 191.029 ms

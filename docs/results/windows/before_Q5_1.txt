@@ -1,0 +1,43 @@
+Sort  (cost=24464.11..24464.27 rows=63 width=11) (actual time=56.046..57.164 rows=62 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 27kB
+  Buffers: shared hit=15566 read=1
+  ->  Finalize GroupAggregate  (cost=24442.10..24462.22 rows=63 width=11) (actual time=55.018..57.152 rows=62 loops=1)
+        Group Key: s.label
+        Buffers: shared hit=15566 read=1
+        ->  Gather Merge  (cost=24442.10..24460.96 rows=126 width=11) (actual time=55.007..57.127 rows=178 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=15566 read=1
+              ->  Partial GroupAggregate  (cost=23442.08..23446.40 rows=63 width=11) (actual time=52.484..53.414 rows=59 loops=3)
+                    Group Key: s.label
+                    Buffers: shared hit=15566 read=1
+                    ->  Sort  (cost=23442.08..23443.31 rows=492 width=3) (actual time=52.479..52.801 rows=11919 loops=3)
+                          Sort Key: s.label
+                          Sort Method: quicksort  Memory: 569kB
+                          Buffers: shared hit=15566 read=1
+                          Worker 0:  Sort Method: quicksort  Memory: 572kB
+                          Worker 1:  Sort Method: quicksort  Memory: 564kB
+                          ->  Hash Left Join  (cost=10.60..23420.08 rows=492 width=3) (actual time=0.147..50.305 rows=11919 loops=3)
+                                Hash Cond: (c.state_id = s.id)
+                                Buffers: shared hit=15550 read=1
+                                ->  Hash Join  (cost=8.18..23416.28 rows=492 width=4) (actual time=0.112..49.130 rows=11919 loops=3)
+                                      Hash Cond: (c.product_id = p.id)
+                                      Buffers: shared hit=15547 read=1
+                                      ->  Parallel Seq Scan on complaints c  (cost=0.00..21762.00 rows=625000 width=8) (actual time=0.004..21.315 rows=500000 loops=3)
+                                            Buffers: shared hit=15512
+                                      ->  Hash  (cost=8.17..8.17 rows=1 width=4) (actual time=0.017..0.017 rows=1 loops=3)
+                                            Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                            Buffers: shared hit=7 read=1
+                                            ->  Index Scan using products_label_key on products p  (cost=0.15..8.17 rows=1 width=4) (actual time=0.015..0.015 rows=1 loops=3)
+                                                  Index Cond: (label = 'Mortgage'::text)
+                                                  Buffers: shared hit=7 read=1
+                                ->  Hash  (cost=1.63..1.63 rows=63 width=7) (actual time=0.026..0.026 rows=63 loops=3)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                      Buffers: shared hit=3
+                                      ->  Seq Scan on states s  (cost=0.00..1.63 rows=63 width=7) (actual time=0.006..0.010 rows=63 loops=3)
+                                            Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=45 read=4 dirtied=1
+Planning Time: 0.919 ms
+Execution Time: 57.220 ms

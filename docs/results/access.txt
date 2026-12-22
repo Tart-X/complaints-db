@@ -1,0 +1,12 @@
+ERROR:  permission denied for table complaint_reviews
+ERROR:  Нужны ответственный и заключение
+ERROR:  permission denied for table employees
+ 3: actor = "postgres/none"
+ 6: new_row = "{"id": 6, "status": "open", "conclusion": null, "employee_id": 1, "complaint_id": 4596}"
+ 3: actor = "postgres/complaint_operator"
+ 5: old_row = "{"id": 6, "status": "open", "conclusion": null, "employee_id": 1, "complaint_id": 4596}"
+ 6: new_row = "{"id": 6, "status": "open", "conclusion": "Проверено", "employee_id": 1, "complaint_id": 4596}"
+ 3: actor = "postgres/complaint_supervisor"
+ 5: old_row = "{"id": 6, "status": "open", "conclusion": "Проверено", "employee_id": 1, "complaint_id": 4596}"
+ 6: new_row = "{"id": 6, "status": "closed", "conclusion": "Проверено", "employee_id": 1, "complaint_id": 4596}"
+ 1: count = "20"

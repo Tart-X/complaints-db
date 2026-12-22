@@ -1,0 +1,8 @@
+.venv/
+.env
+data/
+*.parquet
+*.tmp
+__pycache__/
+local/
+docs/defense.md

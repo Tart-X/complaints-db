@@ -1,0 +1,34 @@
+Sort  (cost=9571.78..9574.73 rows=1181 width=40) (actual time=7.041..7.043 rows=20 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=43 read=17
+  ->  GroupAggregate  (cost=9490.85..9511.51 rows=1181 width=40) (actual time=5.915..7.036 rows=20 loops=1)
+        Group Key: p.label
+        Buffers: shared hit=43 read=17
+        ->  Sort  (cost=9490.85..9493.80 rows=1181 width=32) (actual time=5.839..6.285 rows=15784 loops=1)
+              Sort Key: p.label
+              Sort Method: quicksort  Memory: 1034kB
+              Buffers: shared hit=43 read=17
+              ->  Nested Loop  (cost=0.74..9430.58 rows=1181 width=32) (actual time=0.030..4.533 rows=15784 loops=1)
+                    Buffers: shared hit=43 read=17
+                    ->  Nested Loop  (cost=0.58..9397.68 rows=1181 width=4) (actual time=0.025..1.536 rows=15784 loops=1)
+                          Buffers: shared hit=3 read=17
+                          ->  Index Scan using channels_label_key on channels h  (cost=0.15..8.17 rows=1 width=4) (actual time=0.005..0.006 rows=1 loops=1)
+                                Index Cond: (label = 'Phone'::text)
+                                Buffers: shared hit=2
+                          ->  Index Only Scan using ix_channel on complaints c  (cost=0.43..6389.51 rows=300000 width=8) (actual time=0.018..0.736 rows=15784 loops=1)
+                                Index Cond: (channel_id = h.id)
+                                Heap Fetches: 0
+                                Buffers: shared hit=1 read=17
+                    ->  Memoize  (cost=0.16..0.18 rows=1 width=36) (actual time=0.000..0.000 rows=1 loops=15784)
+                          Cache Key: c.product_id
+                          Cache Mode: logical
+                          Hits: 15764  Misses: 20  Evictions: 0  Overflows: 0  Memory Usage: 3kB
+                          Buffers: shared hit=40
+                          ->  Index Scan using products_pkey on products p  (cost=0.15..0.17 rows=1 width=36) (actual time=0.001..0.001 rows=1 loops=20)
+                                Index Cond: (id = c.product_id)
+                                Buffers: shared hit=40
+Planning:
+  Buffers: shared hit=5
+Planning Time: 0.190 ms
+Execution Time: 7.066 ms

@@ -1,0 +1,15 @@
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+CREATE ROLE complaint_operator;
+CREATE ROLE complaint_supervisor;
+CREATE ROLE complaint_analyst;
+CREATE ROLE complaint_admin;
+GRANT USAGE ON SCHEMA public TO complaint_operator,complaint_supervisor,complaint_analyst,complaint_admin;
+GRANT SELECT ON v_complaints,mv_statistics TO complaint_operator,complaint_supervisor,complaint_analyst;
+GRANT SELECT ON complaints,complaint_reviews TO complaint_operator,complaint_supervisor;
+GRANT INSERT(complaint_id),UPDATE(conclusion) ON complaint_reviews TO complaint_operator;
+GRANT UPDATE(employee_id,status) ON complaint_reviews TO complaint_supervisor;
+GRANT SELECT ON employees,v_history TO complaint_supervisor;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO complaint_admin;
+GRANT INSERT,UPDATE,DELETE ON employees,complaint_reviews TO complaint_admin;
+ALTER MATERIALIZED VIEW mv_statistics OWNER TO complaint_admin;
+GRANT CREATE ON SCHEMA public TO complaint_admin;

@@ -1,0 +1,31 @@
+Sort  (cost=2608.86..2611.81 rows=1181 width=40) (actual time=18.101..18.104 rows=62 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 27kB
+  Buffers: shared hit=123 read=39
+  ->  HashAggregate  (cost=2536.79..2548.60 rows=1181 width=40) (actual time=18.068..18.081 rows=62 loops=1)
+        Group Key: s.label
+        Batches: 1  Memory Usage: 73kB
+        Buffers: shared hit=120 read=39
+        ->  Nested Loop Left Join  (cost=0.74..2530.88 rows=1181 width=32) (actual time=0.079..14.056 rows=35758 loops=1)
+              Buffers: shared hit=120 read=39
+              ->  Nested Loop  (cost=0.58..2490.84 rows=1181 width=4) (actual time=0.060..4.887 rows=35758 loops=1)
+                    Buffers: shared read=37
+                    ->  Index Scan using products_label_key on products p  (cost=0.15..8.17 rows=1 width=4) (actual time=0.015..0.016 rows=1 loops=1)
+                          Index Cond: (label = 'Mortgage'::text)
+                          Buffers: shared read=2
+                    ->  Index Only Scan using ix_product on complaints c  (cost=0.43..1732.67 rows=75000 width=8) (actual time=0.041..2.274 rows=35758 loops=1)
+                          Index Cond: (product_id = p.id)
+                          Heap Fetches: 0
+                          Buffers: shared read=35
+              ->  Memoize  (cost=0.16..0.18 rows=1 width=36) (actual time=0.000..0.000 rows=1 loops=35758)
+                    Cache Key: c.state_id
+                    Cache Mode: logical
+                    Hits: 35696  Misses: 62  Evictions: 0  Overflows: 0  Memory Usage: 7kB
+                    Buffers: shared hit=120 read=2
+                    ->  Index Scan using states_pkey on states s  (cost=0.15..0.17 rows=1 width=36) (actual time=0.001..0.001 rows=1 loops=62)
+                          Index Cond: (id = c.state_id)
+                          Buffers: shared hit=120 read=2
+Planning:
+  Buffers: shared hit=310 read=36
+Planning Time: 0.986 ms
+Execution Time: 18.186 ms

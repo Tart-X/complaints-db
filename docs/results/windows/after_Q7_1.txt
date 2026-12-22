@@ -1,0 +1,23 @@
+Sort  (cost=445.13..448.31 rows=1270 width=72) (actual time=2.146..2.148 rows=7 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2 read=9
+  ->  WindowAgg  (cost=338.38..379.66 rows=1270 width=72) (actual time=2.139..2.143 rows=7 loops=1)
+        Buffers: shared hit=2 read=9
+        ->  HashAggregate  (cost=338.38..351.08 rows=1270 width=40) (actual time=2.122..2.130 rows=7 loops=1)
+              Group Key: r.label
+              Batches: 1  Memory Usage: 73kB
+              Buffers: shared hit=2 read=9
+              ->  Hash Left Join  (cost=38.86..297.63 rows=8150 width=32) (actual time=0.027..1.267 rows=9041 loops=1)
+                    Hash Cond: (complaints.response_id = r.id)
+                    Buffers: shared hit=2 read=9
+                    ->  Index Only Scan using ix_late on complaints  (cost=0.29..237.60 rows=8150 width=4) (actual time=0.017..0.455 rows=9041 loops=1)
+                          Heap Fetches: 0
+                          Buffers: shared hit=1 read=9
+                    ->  Hash  (cost=22.70..22.70 rows=1270 width=36) (actual time=0.007..0.008 rows=8 loops=1)
+                          Buckets: 2048  Batches: 1  Memory Usage: 17kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on response_types r  (cost=0.00..22.70 rows=1270 width=36) (actual time=0.004..0.005 rows=8 loops=1)
+                                Buffers: shared hit=1
+Planning Time: 0.105 ms
+Execution Time: 2.173 ms

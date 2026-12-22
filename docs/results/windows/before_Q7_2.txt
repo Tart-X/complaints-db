@@ -1,0 +1,36 @@
+Sort  (cost=23459.51..23462.69 rows=1270 width=72) (actual time=19.043..20.519 rows=7 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=15657
+  ->  WindowAgg  (cost=23008.72..23394.04 rows=1270 width=72) (actual time=19.037..20.515 rows=7 loops=1)
+        Buffers: shared hit=15657
+        ->  Finalize GroupAggregate  (cost=23008.72..23365.46 rows=1270 width=40) (actual time=18.916..20.503 rows=7 loops=1)
+              Group Key: r.label
+              Buffers: shared hit=15657
+              ->  Gather Merge  (cost=23008.72..23340.06 rows=2540 width=40) (actual time=18.747..20.497 rows=21 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=15657
+                    ->  Partial GroupAggregate  (cost=22008.69..22046.86 rows=1270 width=40) (actual time=17.130..17.355 rows=7 loops=3)
+                          Group Key: r.label
+                          Buffers: shared hit=15657
+                          ->  Sort  (cost=22008.69..22017.18 rows=3396 width=32) (actual time=17.121..17.207 rows=3014 loops=3)
+                                Sort Key: r.label
+                                Sort Method: quicksort  Memory: 208kB
+                                Buffers: shared hit=15657
+                                Worker 0:  Sort Method: quicksort  Memory: 181kB
+                                Worker 1:  Sort Method: quicksort  Memory: 186kB
+                                ->  Hash Left Join  (cost=38.58..21809.52 rows=3396 width=32) (actual time=0.051..16.783 rows=3014 loops=3)
+                                      Hash Cond: (complaints.response_id = r.id)
+                                      Buffers: shared hit=15543
+                                      ->  Parallel Seq Scan on complaints  (cost=0.00..21762.00 rows=3396 width=4) (actual time=0.026..16.386 rows=3014 loops=3)
+                                            Filter: (NOT timely)
+                                            Rows Removed by Filter: 496986
+                                            Buffers: shared hit=15512
+                                      ->  Hash  (cost=22.70..22.70 rows=1270 width=36) (actual time=0.010..0.010 rows=8 loops=3)
+                                            Buckets: 2048  Batches: 1  Memory Usage: 17kB
+                                            Buffers: shared hit=3
+                                            ->  Seq Scan on response_types r  (cost=0.00..22.70 rows=1270 width=36) (actual time=0.005..0.006 rows=8 loops=3)
+                                                  Buffers: shared hit=3
+Planning Time: 0.097 ms
+Execution Time: 20.549 ms

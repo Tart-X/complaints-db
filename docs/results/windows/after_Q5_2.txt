@@ -1,0 +1,29 @@
+Sort  (cost=2622.71..2622.86 rows=63 width=11) (actual time=10.142..10.146 rows=62 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 27kB
+  Buffers: shared hit=38
+  ->  HashAggregate  (cost=2620.19..2620.82 rows=63 width=11) (actual time=10.127..10.133 rows=62 loops=1)
+        Group Key: s.label
+        Batches: 1  Memory Usage: 24kB
+        Buffers: shared hit=38
+        ->  Hash Left Join  (cost=3.00..2614.29 rows=1181 width=3) (actual time=0.026..6.789 rows=35758 loops=1)
+              Hash Cond: (c.state_id = s.id)
+              Buffers: shared hit=38
+              ->  Nested Loop  (cost=0.58..2608.56 rows=1181 width=4) (actual time=0.011..3.658 rows=35758 loops=1)
+                    Buffers: shared hit=37
+                    ->  Index Scan using products_label_key on products p  (cost=0.15..8.17 rows=1 width=4) (actual time=0.004..0.005 rows=1 loops=1)
+                          Index Cond: (label = 'Mortgage'::text)
+                          Buffers: shared hit=2
+                    ->  Index Only Scan using ix_product on complaints c  (cost=0.43..1810.92 rows=78947 width=8) (actual time=0.006..1.709 rows=35758 loops=1)
+                          Index Cond: (product_id = p.id)
+                          Heap Fetches: 0
+                          Buffers: shared hit=35
+              ->  Hash  (cost=1.63..1.63 rows=63 width=7) (actual time=0.012..0.012 rows=63 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on states s  (cost=0.00..1.63 rows=63 width=7) (actual time=0.003..0.006 rows=63 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.139 ms
+Execution Time: 10.177 ms

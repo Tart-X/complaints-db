@@ -1,0 +1,36 @@
+Sort  (cost=35212.06..35215.01 rows=1181 width=40) (actual time=196.938..196.944 rows=62 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 27kB
+  Buffers: shared hit=126 read=16076
+  ->  GroupAggregate  (cost=35131.12..35151.79 rows=1181 width=40) (actual time=193.467..196.807 rows=62 loops=1)
+        Group Key: s.label
+        Buffers: shared hit=123 read=16076
+        ->  Sort  (cost=35131.12..35134.08 rows=1181 width=32) (actual time=193.457..194.566 rows=35758 loops=1)
+              Sort Key: s.label
+              Sort Method: quicksort  Memory: 2088kB
+              Buffers: shared hit=123 read=16076
+              ->  Nested Loop Left Join  (cost=8.34..35070.86 rows=1181 width=32) (actual time=0.058..186.712 rows=35758 loops=1)
+                    Buffers: shared hit=120 read=16076
+                    ->  Hash Join  (cost=8.18..35030.82 rows=1181 width=4) (actual time=0.041..177.761 rows=35758 loops=1)
+                          Hash Cond: (c.product_id = p.id)
+                          Buffers: shared read=16074
+                          ->  Seq Scan on complaints c  (cost=0.00..31072.00 rows=1500000 width=8) (actual time=0.010..87.662 rows=1500000 loops=1)
+                                Buffers: shared read=16072
+                          ->  Hash  (cost=8.17..8.17 rows=1 width=4) (actual time=0.019..0.020 rows=1 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared read=2
+                                ->  Index Scan using products_label_key on products p  (cost=0.15..8.17 rows=1 width=4) (actual time=0.015..0.016 rows=1 loops=1)
+                                      Index Cond: (label = 'Mortgage'::text)
+                                      Buffers: shared read=2
+                    ->  Memoize  (cost=0.16..0.18 rows=1 width=36) (actual time=0.000..0.000 rows=1 loops=35758)
+                          Cache Key: c.state_id
+                          Cache Mode: logical
+                          Hits: 35696  Misses: 62  Evictions: 0  Overflows: 0  Memory Usage: 7kB
+                          Buffers: shared hit=120 read=2
+                          ->  Index Scan using states_pkey on states s  (cost=0.15..0.17 rows=1 width=36) (actual time=0.002..0.002 rows=1 loops=62)
+                                Index Cond: (id = c.state_id)
+                                Buffers: shared hit=120 read=2
+Planning:
+  Buffers: shared hit=234 read=29
+Planning Time: 0.967 ms
+Execution Time: 197.295 ms

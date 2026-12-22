@@ -1,0 +1,23 @@
+Nested Loop  (cost=10867.49..10908.77 rows=5 width=48) (actual time=45.476..45.522 rows=5 loops=1)
+  Buffers: shared hit=10 read=1138
+  ->  Limit  (cost=10867.20..10867.22 rows=5 width=20) (actual time=45.423..45.425 rows=5 loops=1)
+        Buffers: shared hit=6 read=1127
+        ->  Sort  (cost=10867.20..10869.34 rows=854 width=20) (actual time=45.422..45.423 rows=5 loops=1)
+              Sort Key: (count(*)) DESC, complaints.company_id
+              Sort Method: top-N heapsort  Memory: 25kB
+              Buffers: shared hit=6 read=1127
+              ->  HashAggregate  (cost=10844.48..10853.02 rows=854 width=20) (actual time=45.138..45.307 rows=1537 loops=1)
+                    Group Key: complaints.company_id
+                    Batches: 1  Memory Usage: 193kB
+                    Buffers: shared read=1127
+                    ->  Index Only Scan using ix_received on complaints  (cost=0.43..9155.76 rows=225162 width=5) (actual time=0.035..22.241 rows=227849 loops=1)
+                          Index Cond: ((received >= '2024-01-01'::date) AND (received < '2025-01-01'::date))
+                          Heap Fetches: 0
+                          Buffers: shared read=1127
+  ->  Index Scan using companies_pkey on companies  (cost=0.28..8.30 rows=1 width=36) (actual time=0.018..0.018 rows=1 loops=5)
+        Index Cond: (id = complaints.company_id)
+        Buffers: shared hit=4 read=11
+Planning:
+  Buffers: shared hit=210 read=34
+Planning Time: 0.843 ms
+Execution Time: 45.576 ms

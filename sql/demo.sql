@@ -1,0 +1,15 @@
+BEGIN;
+SET LOCAL ROLE complaint_operator;
+INSERT INTO complaint_reviews(complaint_id) SELECT id FROM complaints WHERE NOT timely AND id NOT IN (SELECT complaint_id FROM complaint_reviews) ORDER BY id LIMIT 1;
+DO $$ BEGIN UPDATE complaint_reviews SET status='closed' WHERE id=6; RAISE EXCEPTION 'Ошибка прав'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'OK: оператор не может закрыть'; END $$;
+SET LOCAL ROLE complaint_supervisor;
+DO $$ BEGIN UPDATE complaint_reviews SET status='closed' WHERE id=6; RAISE EXCEPTION 'Не сработал триггер' USING ERRCODE='23514'; EXCEPTION WHEN raise_exception THEN RAISE NOTICE 'OK: %',SQLERRM; END $$;
+SET LOCAL ROLE complaint_operator;
+UPDATE complaint_reviews SET conclusion='Проверено' WHERE id=6;
+SET LOCAL ROLE complaint_supervisor;
+UPDATE complaint_reviews SET status='closed' WHERE id=6;
+SELECT * FROM v_history WHERE new_row->>'id'='6' ORDER BY id;
+SET LOCAL ROLE complaint_analyst;
+DO $$ BEGIN PERFORM * FROM employees; RAISE EXCEPTION 'Ошибка доступа'; EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'OK: сотрудники скрыты'; END $$;
+SELECT * FROM mv_statistics ORDER BY total DESC LIMIT 5;
+ROLLBACK;

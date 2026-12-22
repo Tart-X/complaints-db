@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: complaints
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run start.ps1}
+    ports: ["127.0.0.1:55436:5432"]
+    command: ["postgres","-c","shared_preload_libraries=pg_stat_statements"]
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d complaints"]
+      interval: 3s
+      retries: 30
+volumes:
+  dbdata:

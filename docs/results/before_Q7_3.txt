@@ -1,0 +1,28 @@
+Sort  (cost=31445.72..31448.89 rows=1270 width=72) (actual time=85.233..85.235 rows=7 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=15 read=16074
+  ->  WindowAgg  (cost=31338.97..31380.24 rows=1270 width=72) (actual time=85.211..85.218 rows=7 loops=1)
+        Buffers: shared hit=12 read=16074
+        ->  HashAggregate  (cost=31338.97..31351.67 rows=1270 width=40) (actual time=85.191..85.197 rows=7 loops=1)
+              Group Key: r.label
+              Batches: 1  Memory Usage: 73kB
+              Buffers: shared hit=12 read=16074
+              ->  Nested Loop Left Join  (cost=0.16..31294.72 rows=8850 width=32) (actual time=0.030..83.577 rows=9041 loops=1)
+                    Buffers: shared hit=12 read=16074
+                    ->  Seq Scan on complaints  (cost=0.00..31072.00 rows=8850 width=4) (actual time=0.013..80.240 rows=9041 loops=1)
+                          Filter: (NOT timely)
+                          Rows Removed by Filter: 1490959
+                          Buffers: shared read=16072
+                    ->  Memoize  (cost=0.16..0.19 rows=1 width=36) (actual time=0.000..0.000 rows=1 loops=9041)
+                          Cache Key: complaints.response_id
+                          Cache Mode: logical
+                          Hits: 9034  Misses: 7  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                          Buffers: shared hit=12 read=2
+                          ->  Index Scan using response_types_pkey on response_types r  (cost=0.15..0.18 rows=1 width=36) (actual time=0.004..0.004 rows=1 loops=7)
+                                Index Cond: (id = complaints.response_id)
+                                Buffers: shared hit=12 read=2
+Planning:
+  Buffers: shared hit=198 read=27
+Planning Time: 0.697 ms
+Execution Time: 85.344 ms

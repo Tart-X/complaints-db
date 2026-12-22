@@ -1,0 +1,11 @@
+digraph G {
+graph[rankdir=TB,bgcolor="white",ranksep=.28]
+node[shape=box,style="filled,rounded",fontname="DejaVu Sans",fontsize=12,fillcolor="#e5f3f5",color="#247980"]
+edge[color="#427180"]
+"CFPB • Parquet" -> "Python • отбор и справочники" -> "PostgreSQL • COPY"
+"PostgreSQL • COPY" -> "Жалобы и 8 справочников"
+"Жалобы и 8 справочников" -> "VIEW • обращения" -> "Витрина • REFRESH" -> "pandas • CSV"
+"Жалобы и 8 справочников" -> "Внутренние проверки" -> "Журнал изменений"
+"Сотрудники" -> "Внутренние проверки"
+"Сотрудники" -> "Журнал изменений"
+}

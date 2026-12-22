@@ -1,0 +1,47 @@
+Sort  (cost=24653.18..24656.13 rows=1181 width=40) (actual time=57.090..59.175 rows=20 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=15580 read=84 dirtied=1
+  ->  Finalize GroupAggregate  (cost=24453.99..24592.91 rows=1181 width=40) (actual time=56.706..59.168 rows=20 loops=1)
+        Group Key: p.label
+        Buffers: shared hit=15580 read=84 dirtied=1
+        ->  Gather Merge  (cost=24453.99..24576.18 rows=984 width=40) (actual time=56.600..59.153 rows=60 loops=1)
+              Workers Planned: 2
+              Workers Launched: 2
+              Buffers: shared hit=15580 read=84 dirtied=1
+              ->  Partial GroupAggregate  (cost=23453.97..23462.58 rows=492 width=40) (actual time=54.483..54.913 rows=20 loops=3)
+                    Group Key: p.label
+                    Buffers: shared hit=15580 read=84 dirtied=1
+                    ->  Sort  (cost=23453.97..23455.20 rows=492 width=32) (actual time=54.450..54.608 rows=5261 loops=3)
+                          Sort Key: p.label
+                          Sort Method: quicksort  Memory: 409kB
+                          Buffers: shared hit=15580 read=84 dirtied=1
+                          Worker 0:  Sort Method: quicksort  Memory: 415kB
+                          Worker 1:  Sort Method: quicksort  Memory: 404kB
+                          ->  Nested Loop  (cost=8.34..23431.97 rows=492 width=32) (actual time=0.245..53.247 rows=5261 loops=3)
+                                Buffers: shared hit=15564 read=84 dirtied=1
+                                ->  Hash Join  (cost=8.18..23416.28 rows=492 width=4) (actual time=0.233..51.854 rows=5261 loops=3)
+                                      Hash Cond: (c.channel_id = h.id)
+                                      Buffers: shared hit=15442 read=84 dirtied=1
+                                      ->  Parallel Seq Scan on complaints c  (cost=0.00..21762.00 rows=625000 width=8) (actual time=0.006..21.735 rows=500000 loops=3)
+                                            Buffers: shared hit=15430 read=82
+                                      ->  Hash  (cost=8.17..8.17 rows=1 width=4) (actual time=0.082..0.083 rows=1 loops=3)
+                                            Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                            Buffers: shared hit=6 read=2 dirtied=1
+                                            ->  Index Scan using channels_label_key on channels h  (cost=0.15..8.17 rows=1 width=4) (actual time=0.078..0.079 rows=1 loops=3)
+                                                  Index Cond: (label = 'Phone'::text)
+                                                  Buffers: shared hit=6 read=2 dirtied=1
+                                ->  Memoize  (cost=0.16..0.18 rows=1 width=36) (actual time=0.000..0.000 rows=1 loops=15784)
+                                      Cache Key: c.product_id
+                                      Cache Mode: logical
+                                      Hits: 5259  Misses: 20  Evictions: 0  Overflows: 0  Memory Usage: 3kB
+                                      Buffers: shared hit=122
+                                      Worker 0:  Hits: 5341  Misses: 20  Evictions: 0  Overflows: 0  Memory Usage: 3kB
+                                      Worker 1:  Hits: 5124  Misses: 20  Evictions: 0  Overflows: 0  Memory Usage: 3kB
+                                      ->  Index Scan using products_pkey on products p  (cost=0.15..0.17 rows=1 width=36) (actual time=0.002..0.002 rows=1 loops=60)
+                                            Index Cond: (id = c.product_id)
+                                            Buffers: shared hit=122
+Planning:
+  Buffers: shared hit=82 read=2
+Planning Time: 0.659 ms
+Execution Time: 59.271 ms

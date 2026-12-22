@@ -1,0 +1,36 @@
+Finalize GroupAggregate  (cost=27458.97..27498.56 rows=299 width=72) (actual time=22.838..24.984 rows=4 loops=1)
+  Group Key: h.label
+  Buffers: shared hit=15553 read=1
+  ->  Gather Merge  (cost=27458.97..27491.57 rows=250 width=72) (actual time=22.819..24.956 rows=12 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=15553 read=1
+        ->  Partial GroupAggregate  (cost=26458.94..26462.69 rows=125 width=72) (actual time=20.849..21.122 rows=4 loops=3)
+              Group Key: h.label
+              Buffers: shared hit=15553 read=1
+              ->  Sort  (cost=26458.94..26459.26 rows=125 width=40) (actual time=20.835..20.899 rows=2067 loops=3)
+                    Sort Key: h.label
+                    Sort Method: quicksort  Memory: 109kB
+                    Buffers: shared hit=15553 read=1
+                    Worker 0:  Sort Method: quicksort  Memory: 187kB
+                    Worker 1:  Sort Method: quicksort  Memory: 188kB
+                    ->  Nested Loop  (cost=0.16..26454.59 rows=125 width=40) (actual time=1.442..20.606 rows=2067 loops=3)
+                          Buffers: shared hit=15537 read=1
+                          ->  Parallel Seq Scan on complaints c  (cost=0.00..26449.50 rows=125 width=12) (actual time=1.422..20.107 rows=2067 loops=3)
+                                Filter: ((received >= '2023-03-01'::date) AND (received < '2023-04-01'::date) AND (sent >= received))
+                                Rows Removed by Filter: 497933
+                                Buffers: shared hit=15512
+                          ->  Memoize  (cost=0.16..0.34 rows=1 width=36) (actual time=0.000..0.000 rows=1 loops=6201)
+                                Cache Key: c.channel_id
+                                Cache Mode: logical
+                                Hits: 1550  Misses: 4  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                Buffers: shared hit=25 read=1
+                                Worker 0:  Hits: 2315  Misses: 4  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                Worker 1:  Hits: 2324  Misses: 4  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                ->  Index Scan using channels_pkey on channels h  (cost=0.15..0.33 rows=1 width=36) (actual time=0.005..0.005 rows=1 loops=12)
+                                      Index Cond: (id = c.channel_id)
+                                      Buffers: shared hit=25 read=1
+Planning:
+  Buffers: shared hit=20 read=1 dirtied=1
+Planning Time: 0.197 ms
+Execution Time: 25.017 ms

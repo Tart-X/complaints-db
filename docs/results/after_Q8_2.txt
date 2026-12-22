@@ -1,0 +1,23 @@
+HashAggregate  (cost=53.84..57.10 rows=217 width=72) (actual time=2.847..2.850 rows=4 loops=1)
+  Group Key: h.label
+  Batches: 1  Memory Usage: 40kB
+  Buffers: shared hit=6 read=36
+  ->  Nested Loop  (cost=0.59..50.05 rows=217 width=40) (actual time=0.059..2.017 rows=6201 loops=1)
+        Buffers: shared hit=6 read=36
+        ->  Index Only Scan using ix_received on complaints c  (cost=0.43..42.29 rows=217 width=12) (actual time=0.040..0.703 rows=6201 loops=1)
+              Index Cond: ((received >= '2023-03-01'::date) AND (received < '2023-04-01'::date))
+              Filter: (sent >= received)
+              Heap Fetches: 0
+              Buffers: shared read=34
+        ->  Memoize  (cost=0.16..0.40 rows=1 width=36) (actual time=0.000..0.000 rows=1 loops=6201)
+              Cache Key: c.channel_id
+              Cache Mode: logical
+              Hits: 6197  Misses: 4  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+              Buffers: shared hit=6 read=2
+              ->  Index Scan using channels_pkey on channels h  (cost=0.15..0.39 rows=1 width=36) (actual time=0.004..0.004 rows=1 loops=4)
+                    Index Cond: (id = c.channel_id)
+                    Buffers: shared hit=6 read=2
+Planning:
+  Buffers: shared hit=294 read=36
+Planning Time: 0.717 ms
+Execution Time: 2.912 ms
